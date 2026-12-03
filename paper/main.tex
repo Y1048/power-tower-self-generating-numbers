@@ -1,0 +1,282 @@
+\pdfoutput=1
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Power-Tower Self-Generating Numbers in Arbitrary Bases:\\Algebraic Classifications, Infinite Families, and Probabilistic Finiteness}
+\author{Jeongbin Yun\\ \small\texttt{yjb021004@gmail.com}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We investigate integers $N$ whose base-$B$ representation $(d_1 d_2 \dots d_k)_B$ equals the right-associative power tower formed by their own digits, $T(d_1, \dots, d_k) = d_1^{d_2^{\cdot^{\cdot^{d_k}}}}$. We partition the problem into \emph{pure} solutions (Case A, where all digits satisfy $d_i \ge 2$) and \emph{absorptive} solutions (Case B, where at least one digit lies in $\{0, 1\}$). For Case A, we establish a complete classification of $2$-digit solutions via $B = d_1^{md_1 - 1} - m$, prove that infinitely many solutions exist for every digit length $k \ge 2$ via a binomial expansion construction (yielding $(4,8,4)_{2^{4095}-1}$, which attains the smallest base among three-digit members of the binomial family and among all $3$-digit pure solutions with a perfect-square leading digit), and use a square-gap inequality to completely classify $3$-digit solutions whenever $d_2$ is odd or $d_1$ is a perfect square. For fixed bases $B \le 16$, we prove that no pure solution has $k \ge 4$ and verify exhaustively that $24_6 = 16$ and $33_8 = 27$ are the only nontrivial pure solutions ($k \ge 2$), proving non-existence in base $10$. For Case B, we prove an Active-Tower Reduction Theorem and conduct an exhaustive interval-arithmetic search up to $E_2 \le 10^{500}$ for $2 \le B \le 16$ and $E_2 \le 10^{1000}$ in base $10$. This confirms the uniqueness within the search horizon of the $12{,}893{,}720{,}785{,}186{,}194{,}484$-digit base-$10$ solution $N = 5^{2^{4^3}}$, and we prove directly from its digits $89$--$91$ (\texttt{006}) that it is undefined under a strict $0^0$ convention. Finally, combining Benford's law with a stationary Markov absorption model, we derive a closed-form upper bound $\frac{B-2}{B+1}(1 - \log_B 2) < 1$ on the model expectation, motivating the conjecture that only finitely many Case B solutions exist in any fixed base $B$.
+\end{abstract}
+
+\section{Introduction and Related Work}
+
+Self-descriptive and digit-dependent integers---such as narcissistic numbers, M\"unchhausen numbers, and Friedman numbers---explore the interplay between the intrinsic arithmetic value of an integer and its positional representation in a given base $B$. While Friedman numbers allow arbitrary combinations of arithmetic operations, parentheses, and digit permutations, restricting the representation solely to a \emph{pure right-associative power tower} of the digits in their original order creates a far more rigid Diophantine problem due to the super-exponential growth of tetration.
+
+Anecdotal observations of such numbers have appeared in online mathematical communities. On Mathematics Stack Exchange (June 2022)~\cite{mse2022}, the base-$10$ absorptive solution $N = 5^{2^{4^3}} = 5243909\ldots$ was explicitly reported. Separately, in a comment dated January 8, 2025 on a December 2024 Mathematics Stack Exchange question~\cite{mse2025}, the base-$6$ integer $24_6 = 2^4 = 16$ and the base-$8$ integer $33_8 = 3^3 = 27$ were noted as fixed points of iterated digit power towers. In addition to our main results for $B \le 16$, we directly verified via integer search ($k \in \{3, 4\}$) and the tetration lower bound ($k \ge 5$) that no pure solution with $k \ge 3$ exists for any base $B \le 36$.
+
+To the best of our knowledge, however, no systematic mathematical treatment of power-tower self-generating numbers in arbitrary bases has been published. In this paper, we formalize the problem, establish general algebraic existence and classification theorems across all bases $B \ge 2$ and digit lengths $k \ge 2$, provide rigorous computational bounds via interval arithmetic, and develop a probabilistic finiteness model.
+
+\begin{definition}[Power-Tower Self-Generating Number]
+Let $B \ge 2$ be an integer base, and let $N \ge 1$ be a $k$-digit integer with base-$B$ expansion $N = (d_1 d_2 \dots d_k)_B = \sum_{i=1}^k d_i B^{k-i}$, where $d_1 \ge 1$ and $0 \le d_i < B$. Adopting the standard combinatorial convention $0^0 = 1$ throughout (except where explicitly contrasted in Remark 3.2), define the right-associative power tower recursively by $T(d_k) = d_k$ and
+\[
+T(d_i, d_{i+1}, \dots, d_k) = d_i^{T(d_{i+1}, \dots, d_k)} \quad (1 \le i < k).
+\]
+We call $N$ a \emph{power-tower self-generating number} in base $B$ if $T(d_1, d_2, \dots, d_k) = N$.
+\end{definition}
+
+Every $1$-digit integer ($k = 1$) satisfies $T(d_1) = d_1$ trivially. Henceforth, we restrict our attention to non-trivial solutions with $k \ge 2$, partitioned into two disjoint classes:
+\begin{itemize}
+    \item \textbf{Case A (Pure Solutions):} All digits satisfy $d_i \ge 2$ for $1 \le i \le k$.
+    \item \textbf{Case B (Absorptive Solutions):} At least one digit lies in $\{0, 1\}$, allowing upper segments of the tower to collapse to $1$ (e.g., via $1^x = 1$ or $a^{0^x} = a^0 = 1$ for $x \ge 1$).
+\end{itemize}
+
+\section{Case A: Pure Power-Tower Solutions}
+
+\subsection{Complete Classification for \texorpdfstring{$k = 2$}{k = 2}}
+
+\begin{theorem}[Classification of $2$-Digit Pure Solutions]
+For $k = 2$, a pair of digits $(d_1, d_2)$ with $2 \le d_1, d_2 < B$ forms a pure power-tower self-generating number in base $B$ if and only if $d_2 = m d_1$ for some integer $m \ge 1$ with $(d_1, m) \neq (2, 1)$, and
+\[
+B = d_1^{m d_1 - 1} - m.
+\]
+\end{theorem}
+
+\begin{proof}
+The defining equation is $d_1^{d_2} = d_1 B + d_2$, which rearranges to $d_1(d_1^{d_2 - 1} - B) = d_2$. Thus $d_1 \mid d_2$, so $d_2 = m d_1$ for some positive integer $m$. Dividing by $d_1$ yields $B = d_1^{m d_1 - 1} - m$.
+
+It remains to verify the digit-range condition $B > \max(d_1, d_2) = m d_1$, i.e., $d_1^{m d_1 - 1} > m(d_1 + 1)$. For $(d_1, m) = (2, 1)$, we get $B = 2^1 - 1 = 1$, which is invalid. For $d_1 = 2$ and $m \ge 2$, we have $2^{2m - 1} \ge 8 > 6 = 3m$ at $m=2$, and the left-hand side grows exponentially while the right-hand side grows linearly. For $d_1 \ge 3$ and $m \ge 1$, we have $d_1^{2(m-1)} \ge 3^{2(m-1)} \ge m$, and hence
+\[
+d_1^{m d_1 - 1} \ge d_1^{2m} = d_1^{2(m-1)} d_1^2 \ge m d_1^2 > m(d_1 + 1),
+\]
+since $d_1^2 > d_1 + 1$ for all $d_1 \ge 3$. Hence every pair $(d_1, m) \neq (2, 1)$ produces a unique valid solution.
+\end{proof}
+
+The smallest examples generated by Theorem 2.1 are $24_6 = 16$ ($d_1=2, m=2$), $33_8 = 27$ ($d_1=3, m=1$), $26_{29} = 64$ ($d_1=2, m=3$), and $44_{63} = 256$ ($d_1=4, m=1$).
+
+\subsection{Infinite Families for Arbitrary Digit Length \texorpdfstring{$k \ge 2$}{k >= 2}}
+
+When the base $B$ is allowed to vary freely, pure solutions exist for every digit length $k \ge 2$.
+
+\begin{theorem}[Binomial Infinite Family]
+For every integer $k \ge 2$, every $m \ge 2$, and every $c \ge 1$, define the digits
+\[
+d_1 = m^{k-1}, \qquad d_{j+1} = \binom{k-1}{j} c^j d_1 \quad (0 \le j \le k-1),
+\]
+and let $E = T(d_2, d_3, \dots, d_k)$. Then in base $B = m^{E - 1} - c$, the $k$-digit number $(d_1 d_2 \dots d_k)_B$ is a pure power-tower self-generating number, provided $(k, m, c) \neq (2, 2, 1)$.
+\end{theorem}
+
+\begin{proof}
+By the binomial theorem, the base-$B$ value of $(d_1 d_2 \dots d_k)_B$ is
+\[
+\sum_{j=0}^{k-1} d_{j+1} B^{k-1-j} = d_1 \sum_{j=0}^{k-1} \binom{k-1}{j} c^j B^{k-1-j} = d_1 (B + c)^{k-1}.
+\]
+Substituting $B + c = m^{E-1}$ and $d_1 = m^{k-1}$ gives
+\[
+d_1 (B + c)^{k-1} = m^{k-1} \left(m^{E-1}\right)^{k-1} = m^{(k-1)E} = \left(m^{k-1}\right)^E = d_1^E = T(d_1, d_2, \dots, d_k).
+\]
+Finally, we verify the digit-range condition $0 < d_i < B$ for all $i$. For $k = 2$, this reduces to Theorem 2.1 with $d_1 = m$ and $d_2 = c m$, which holds for all $(m, c) \neq (2, 1)$. For $k \ge 3$, let $M = \max_{1 \le i \le k} d_i$. Since $m \ge 2$ and $c \ge 1$, we have $d_2 = (k-1) c m^{k-1} \ge 8$, so $M \ge 8$, $c \le M$, and $E = T(d_2, \dots, d_k) \ge M$. Therefore,
+\[
+B = m^{E - 1} - c \ge 2^{M - 1} - M > M
+\]
+for all $M \ge 8$, ensuring that $0 < d_i < B$ for every digit $d_i$.
+\end{proof}
+
+\begin{remark}
+For $k = 3$, the minimal-base binomial solution occurs at $m = 2, c = 1$, giving $(d_1, d_2, d_3) = (4, 8, 4)$, $E = 8^4 = 4096$, and base $B = 2^{4095} - 1$ (a $4{,}095$-bit integer with $1{,}233$ decimal digits). Minimality among three-digit binomial solutions follows directly from monotonicity: increasing $m$ increases both the base $m$ and the exponent $E - 1$, while incrementing $c$ by $1$ increases $m^{E-1}$ by far more than the unit increment in the subtracted term $c$. Direct exact integer arithmetic confirms $4B^2 + 8B + 4 = 4(B+1)^2 = 4^{4096} = 4^{8^4}$. By Theorem 2.4 below, this is also the minimal-base $3$-digit pure solution among all those whose leading digit $d_1$ is a perfect square. For $k = 4$ and $m = 2, c = 1$, the minimal-base binomial solution is $(8, 24, 24, 8)_B$ with $B = 2^{24^{24^8} - 1} - 1$.
+\end{remark}
+
+\subsection{Partial Complete Classification for \texorpdfstring{$k = 3$}{k = 3}}
+
+For $k = 3$, the defining equation $d_1 B^2 + d_2 B + d_3 = d_1^E$ (where $E = d_2^{d_3}$) is quadratic in $B$, with discriminant
+\[
+\Delta = d_2^2 - 4d_1(d_3 - d_1^E) = 4d_1^{E+1} + R, \qquad R = d_2^2 - 4d_1 d_3.
+\]
+Using the gap between consecutive perfect squares, we obtain a complete classification for two major subcases.
+
+\begin{theorem}[Square-Gap Classification for $k = 3$]
+Let $d_1, d_2, d_3 \ge 2$ be integers.
+\begin{enumerate}
+    \item If $d_2$ is odd, then $d_1 B^2 + d_2 B + d_3 = d_1^{d_2^{d_3}}$ has no integer solution $B > \max(d_1, d_2, d_3)$.
+    \item If $d_1 = m^2$ ($m \ge 2$) is a perfect square, then the only integer solutions with $B > \max(d_1, d_2, d_3)$ are the binomial family $(m^2, 2m^2c, m^2c^2)$ with $B = m^{E-1} - c$ ($c \ge 1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In both cases, $4d_1^{E+1}$ is a perfect square: if $d_2$ is odd, then $E = d_2^{d_3}$ is odd so $E+1$ is even; if $d_1 = m^2$, then $d_1^{E+1} = m^{2(E+1)}$. Thus $X = 2d_1^{(E+1)/2}$ is a positive integer and $\Delta = X^2 + R$.
+
+We claim that $|R| < 2X - 1$ for all $d_1, d_2, d_3 \ge 2$.
+\begin{itemize}
+    \item If $R > 0$, then $R < d_2^2$. Since $E = d_2^{d_3} \ge d_2^2$, we have
+    \[
+    2X - 1 = 4d_1^{(E+1)/2} - 1 \ge 4 \cdot 2^{(d_2^2 + 1)/2} - 1 > d_2^2 > R.
+    \]
+    \item If $R < 0$, then $|R| = 4d_1 d_3 - d_2^2 < 4d_1 d_3$. Since $E \ge 2^{d_3}$, we have $d_1^{(E-1)/2} \ge 2^{(2^{d_3}-1)/2} > d_3$ for all $d_3 \ge 2$. Multiplying by $4d_1$ yields $2X = 4d_1^{(E+1)/2} > 4d_1 d_3$, and because both sides are even integers, $2X - 1 \ge 4d_1 d_3 - 1 \ge |R|$.
+\end{itemize}
+Because $(X - 1)^2 < X^2 + R < (X + 1)^2$ whenever $R \neq 0$, the discriminant $\Delta = X^2 + R$ can be a perfect square if and only if $R = 0$, i.e., $d_2^2 = 4d_1 d_3$.
+
+If $d_2$ is odd, $d_2^2$ is odd while $4d_1 d_3$ is even, so $R = 0$ is impossible, proving (1). If $d_1 = m^2$, then $d_2^2 = 4m^2 d_3$ implies $d_2 = 2mt$ and $d_3 = t^2$ for some integer $t \ge 1$. Substituting into the quadratic formula (taking the positive root since $B > 0$) gives
+\[
+B = \frac{-d_2 + X}{2d_1} = \frac{-2mt + 2m^{E+1}}{2m^2} = \frac{m^E - t}{m}.
+\]
+For $B$ to be an integer, we must have $m \mid t$. Writing $t = mc$ ($c \ge 1$) yields $(d_1, d_2, d_3) = (m^2, 2m^2c, m^2c^2)$ and $B = m^{E-1} - c$, proving (2).
+\end{proof}
+
+\subsection{Finiteness and Exhaustive Search for \texorpdfstring{$B \le 16$}{B <= 16}}
+
+\begin{theorem}[Upper Bound and Classification for $B \le 16$]
+For any base $B \in \{3, 4, \dots, 16\}$, no pure power-tower self-generating number exists with $k \ge 4$. Moreover, the only Case A solutions with $B \le 16$ and $k \ge 2$ are $24_6 = 16$ and $33_8 = 27$. In particular, no pure solution exists in base $10$.
+\end{theorem}
+
+\begin{proof}
+A $k$-digit number in base $B$ is at most $B^k - 1$, whereas a pure power tower of height $k$ is at least the tetration $2 \uparrow\uparrow k$. For $k = 4$, we have $2 \uparrow\uparrow 4 = 2^{16} = 65{,}536 = 16^4$. By induction on $k \ge 4$, assuming $2 \uparrow\uparrow k \ge 16^k$, we obtain
+\[
+2 \uparrow\uparrow (k+1) = 2^{2 \uparrow\uparrow k} \ge 2^{16^k} \ge 2^{4(k+1)} = 16^{k+1},
+\]
+so $2 \uparrow\uparrow k \ge 16^k > 16^k - 1 \ge B^k - 1$ for all $k \ge 4$ and $B \le 16$. This yields the search upper bound $k \le 3$. (For $B = 2$, no digits $\ge 2$ exist.) An exhaustive pruned depth-first search over all $k \in \{2, 3\}$ and $3 \le B \le 16$ (pruning $98.88\%$ of the $2{,}940$ tuples at $B=16$, leaving $33$ candidates) confirms that $24_6$ and $33_8$ are the sole solutions.
+\end{proof}
+
+In addition, we performed reverse searches without base restrictions for $k = 3$ ($2 \le d_1 \le 1000$, $d_2^{d_3} \le 1000$; $49{,}950$ tuples via exact integer square root) and $k = 4$ ($2 \le d_1 \le 1000$, $d_2^{d_3^{d_4}} \le 1000$; $5{,}994$ tuples via exact binary search). Both ranges yielded $0$ solutions, consistent with the minimal-base $k=3$ binomial solution occurring at $E = 8^4 = 4096$.
+
+\section{Case B: Absorptive Solutions and Interval-Arithmetic Search}
+
+\subsection{Active-Tower Reduction}
+
+When $0$ and $1$ are permitted, arbitrarily long tails of digits can evaluate to $1$ and vanish from the exponent.
+
+\begin{theorem}[Active-Tower Reduction]
+Let $N = (d_1 d_2 \dots d_k)_B$ be a Case B solution with $k \ge 2$. Then $B \ge 3$, $d_1 \ge 2$, $d_2 \ge 2$, and there exists a unique active height $r \in \{2, \dots, k-1\}$ such that $d_1, \dots, d_r \ge 2$, $N = T(d_1, \dots, d_r)$, and the remaining tail satisfies $T(d_{r+1}, \dots, d_k) = 1$.
+\end{theorem}
+
+\begin{proof}
+Since $N$ is a Case B solution, at least one digit lies in $\{0, 1\}$. Let $j \in \{1, \dots, k\}$ be the smallest index such that $d_j \in \{0, 1\}$. Then $T(d_j, \dots, d_k) \in \{0, 1\}$ (specifically, $1$ if $d_j = 1$, and either $0$ or $1$ if $d_j = 0$).
+\begin{itemize}
+    \item If $T(d_j, \dots, d_k) = 1$, set $r = j - 1$, so $T(d_{r+1}, \dots, d_k) = 1$ and $N = T(d_1, \dots, d_r)$ (with the convention $T(\emptyset) = 1$ if $r = 0$).
+    \item If $T(d_j, \dots, d_k) = 0$, then $j \ge 2$ (since $d_1 \ge 1$), so $T(d_{j-1}, d_j, \dots, d_k) = d_{j-1}^0 = 1$. Set $r = j - 2$, giving $T(d_{r+1}, \dots, d_k) = 1$ and $N = T(d_1, \dots, d_r)$.
+\end{itemize}
+In either case, $d_1, \dots, d_r \ge 2$ and $r < k$. Because $k \ge 2$, we have $N \ge B \ge 2$. If $r = 0$, then $N = 1 < B$, a contradiction; if $r = 1$, then $N = d_1 < B$, a contradiction. Thus $r \ge 2$, which forces $d_1, d_2 \ge 2$ and immediately rules out $B = 2$. Finally, $r$ is unique because for any fixed sequence of digits $\ge 2$, the pure power tower $T(d_1, \dots, d_m)$ is strictly increasing in $m$.
+\end{proof}
+
+\subsection{Computational Verification and the Base-10 Monster Solution}
+
+By Theorem 3.1, to search all Case B solutions with $E_2 = T(d_2, \dots, d_r) \le E_{\max}$, it suffices to enumerate active prefixes $(d_1, \dots, d_r) \in \{2, \dots, B-1\}^r$ with $E_2 \le E_{\max}$, compute the leading digits of $N = d_1^{E_2}$ in base $B$ using rigorous arbitrary-precision interval arithmetic on $E_2 \log_B d_1$, and check whether the leading $r$ digits match $(d_1, \dots, d_r)$ followed by an absorbing tail. Under $0^0 = 1$, a tail evaluates to $1$ if and only if its first digit is $1$, or its first digit is followed by a non-empty suffix beginning with an odd number of consecutive $0$s.
+
+Determining the total digit length $k$ and whether the leading $w$ digits equal a base-$B$ integer $P$ requires certifying the inequalities
+\[
+B^{k-1} \le d_1^{E_2} < B^k \qquad \text{and} \qquad P B^{k-w} \le d_1^{E_2} < (P+1) B^{k-w}.
+\]
+Whenever an interval straddles a boundary---including exact equalities that are not pure powers of $B$, such as $4^4 = 400_8 = 32 \cdot 8$ for the prefix $P = 40_8$, as well as exact integer logarithms such as $2^{65536} = 4^{32768}$---increasing numerical precision alone cannot certify equality. In such cases, we first test exact equality $d_1^{E_2} = Q B^t$ for the relevant boundary pair $(Q, t) \in \{(1, k-1), (1, k), (P, k-w), (P+1, k-w)\}$ algebraically by comparing the prime factorizations ($p$-adic valuations) of both sides; if equality does not hold, we adaptively increase precision to narrow the interval until the strict inequality is certified.
+
+Because $N = d_1^{E_2} \ge 2^{E_2}$, any Case B solution with $E_2 > E_{\max}$ has strictly more than $\lfloor E_{\max} \log_B 2 \rfloor$ digits. Consequently, an exhaustive search over $E_2 \le E_{\max}$ guarantees completeness for all Case B solutions with digit length $k \le \lfloor E_{\max} \log_B 2 \rfloor$. Table~\ref{tab:search_summary} reports these guaranteed digit-length bounds (rounded down) for $E_{\max} = 10^{500}$, alongside the maximum digit length of candidate powers at $r=3$.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of exhaustive search bounds and solutions for $B = 2 \dots 16$ ($E_2 \le 10^{500}$). The fourth column reports the maximum digit length of candidate powers $d_1^{E_2}$ at $r = 3$.}
+\label{tab:search_summary}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Base $B$ & \shortstack{Case A\\$k$ bound} & \shortstack{Case A\\solutions} & \shortstack{Max. candidate\\$k$ at $r=3$} & \shortstack{Guaranteed\\digit length $k$} & \shortstack{Case B\\solutions} \\
+\midrule
+2 & 0 & 0 & 0 & $\infty$ (proved none) & 0 \\
+3 & 3 & 0 & 3 & $6.30 \times 10^{499}$ & 0 \\
+4 & 3 & 0 & 22 & $5.00 \times 10^{499}$ & 0 \\
+5 & 3 & 0 & 221 & $4.30 \times 10^{499}$ & 0 \\
+6 & 3 & 1 ($24_6$) & $2{,}808$ & $3.86 \times 10^{499}$ & 0 \\
+7 & 3 & 0 & $42{,}961$ & $3.56 \times 10^{499}$ & 0 \\
+8 & 3 & 1 ($33_8$) & $770{,}660$ & $3.33 \times 10^{499}$ & 0 \\
+9 & 3 & 0 & $1.59 \times 10^7$ & $3.15 \times 10^{499}$ & 0 \\
+10 & 3 & 0 & $3.70 \times 10^8$ & $3.01 \times 10^{499}$ & 1 ($5^{2^{4^3}}$) \\
+11 & 3 & 0 & $9.60 \times 10^9$ & $2.89 \times 10^{499}$ & 0 \\
+12 & 3 & 0 & $2.75 \times 10^{11}$ & $2.78 \times 10^{499}$ & 0 \\
+13 & 3 & 0 & $8.64 \times 10^{12}$ & $2.70 \times 10^{499}$ & 0 \\
+14 & 3 & 0 & $2.94 \times 10^{14}$ & $2.62 \times 10^{499}$ & 0 \\
+15 & 3 & 0 & $1.08 \times 10^{16}$ & $2.55 \times 10^{499}$ & 0 \\
+16 & 3 & 0 & $4.28 \times 10^{17}$ & $2.50 \times 10^{499}$ & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We further extended the base-$10$ search to $E_2 \le 10^{1000}$ (guaranteeing completeness for all digit lengths $k \le \lfloor 10^{1000}\log_{10} 2 \rfloor \approx 3.01 \times 10^{999}$). Since any active height $r \ge 6$ satisfies $E_2 \ge 2^{2^{2^{2^2}}} = 2^{65536} > 10^{1000}$, only heights $r \in \{2, 3, 4, 5\}$ can occur, yielding $64, 512, 1{,}848$, and $424$ candidates respectively ($2{,}848$ total, with $2{,}272$ in $r \in \{4, 5\}$), all checked via $1{,}150$-digit interval arithmetic. Across this entire range, only two active prefixes matched their own leading digits (\texttt{343} and \texttt{5243}), and only \texttt{5243} had a tail evaluating to $1$, confirming that $N = 5^{2^{4^3}}$ is the \emph{unique} solution. A cross-check using two equivalent logarithmic expressions, $2^{64} \log_{10} 5$ and $2^{64}(1 - \log_{10} 2)$, at $1{,}000$-digit precision yields:
+\begin{itemize}
+    \item \textbf{Exponent:} $E_2 = 2^{64} = 18{,}446{,}744{,}073{,}709{,}551{,}616$.
+    \item \textbf{Exact digit count:} $k = 12{,}893{,}720{,}785{,}186{,}194{,}484$.
+    \item \textbf{Leading $50$ digits:} \texttt{52439099532280914772702834850158397883780589087094...}
+    \item \textbf{Trailing $20$ digits:} \texttt{...92256259918212890625} (via modular exponentiation $\bmod\, 10^{20}$).
+\end{itemize}
+
+\begin{remark}[Convention Dependence on $0^0$]
+The absorption mechanism of $N = 5^{2^{4^3}}$ occurs at digits $5, 6, 7$, which are $9, 0, 9$: since $E_8 \ge 0$, we have $E_7 = 9^{E_8} \ge 1$, so $E_6 = 0^{E_7} = 0$ and $E_5 = 9^0 = 1$, collapsing the entire $1.289 \times 10^{19}$-digit tail to $1$. Under the standard combinatorial convention $0^0 = 1$, every sub-tower in the tail is a well-defined non-negative integer, making $N$ a rigorously proved solution. Conversely, under a strict convention that declares $0^0$ undefined anywhere in the right-to-left evaluation, $N$ is \emph{provably undefined}: direct computation of the leading digits shows that digits $89$--$91$ from the left are \texttt{006}. If the full tower were well-defined, the sub-tower starting at position $91$ would be positive, forcing position $90$ to evaluate to $0^{\text{positive}} = 0$ and position $89$ to evaluate to $0^0$, a contradiction.
+\end{remark}
+
+\section{Probabilistic Finiteness Heuristic for Case B}
+
+Unlike Case A, we do not obtain an upper bound on the digit length $k$ for Case B in a fixed base $B \ge 3$. To assess whether infinitely many Case B solutions exist in base $B$, we model the leading digits via Benford's law and the subsequent tail evaluation via a stationary absorption model under $0^0 = 1$.
+
+Assume the tail digits following position $r$ are independent and uniformly distributed on $\{0, 1, \dots, B-1\}$. In the stationary (infinite-tail) limit, let $p_0 = \mathbb{P}(E = 0)$ and $p_1 = \mathbb{P}(E = 1)$ for a random tail evaluation $E$. (For a finite tail of length $L$, the exact absorption probability depends slightly on $L$ and converges rapidly to $p_1$.) Then:
+\begin{itemize}
+    \item $E = 0$ if and only if the leading digit is $0$ and the subsequent tower is $\ge 1$, so $p_0 = \frac{1}{B}(1 - p_0)$, which gives $p_0 = \frac{1}{B+1}$.
+    \item $E = 1$ if and only if the leading digit is $1$, or the leading digit is $\neq 1$ and the subsequent tower is $0$. Thus
+    \[
+    p_1 = \frac{1}{B} + \frac{B-1}{B} p_0 = \frac{1}{B} + \frac{B-1}{B(B+1)} = \frac{2}{B+1}.
+    \]
+\end{itemize}
+For a fixed active height $r \ge 2$, the active prefix $(d_1, \dots, d_r)$ ranges over $\{2, \dots, B-1\}^r$. By Benford's law, the probability that $d_1^{E_2}$ begins with a specific $r$-digit prefix $P$ is $\log_B(1 + 1/P)$. Because subdividing any Benford interval assigns strictly greater probability mass to smaller digits, excluding digits $0$ and $1$ at each subsequent position $d_2, \dots, d_r$ leaves strictly less than a $(B-2)/B$ fraction of the preceding mass. Since $d_1 \in \{2, \dots, B-1\}$ covers the interval $[2, B)$ of Benford measure $1 - \log_B 2$, the expected number of prefix matches $S_r$ at height $r$ satisfies the upper bound
+\[
+S_r < (1 - \log_B 2)\left(1 - \frac{2}{B}\right)^{r-1}.
+\]
+Assuming further that, conditioned on a prefix match, the tail absorption probability is modeled independently by the stationary value $p_1 = \frac{2}{B+1}$, multiplying by $p_1$ and summing the geometric series over all $r \ge 2$ yields a closed-form upper bound on the expected number of Case B solutions in this random model:
+\[
+\mathbb{E}_{\text{model}}[N_B] = p_1 \sum_{r=2}^{\infty} S_r < \frac{2}{B+1}(1 - \log_B 2) \cdot \frac{1 - 2/B}{2/B} = \frac{B-2}{B+1}(1 - \log_B 2).
+\]
+For every base $B \ge 3$, this upper bound is strictly less than $1$ and the series converges exponentially fast. By the Borel--Cantelli lemma, the random model produces only finitely many solutions almost surely. For $B = 10$, the upper bound evaluates to
+\[
+\frac{8}{11}(1 - \log_{10} 2) \approx 0.508,
+\]
+with an upper bound of $\approx 0.26$ on the model expectation for all heights $r \ge 5$ combined (including the $r=5$ candidates already checked up to $E_2 \le 10^{1000}$). While the Borel--Cantelli conclusion applies strictly to the idealized random model, it motivates the following conjecture for actual integers.
+
+\begin{conjecture}[Finiteness of Case B Solutions]
+For every fixed integer base $B \ge 3$, there exist only finitely many Case B power-tower self-generating numbers.
+\end{conjecture}
+
+\section{Open Problems}
+
+We conclude with three natural open problems arising from this work:
+\begin{enumerate}
+    \item \textbf{Non-Binomial $k=3$ Pure Solutions:} Theorem 2.4 resolves $k = 3$ whenever $d_2$ is odd or $d_1$ is a perfect square. Do any Case A solutions exist when $d_1$ is non-square and $d_2$ is even? In this remaining case, $\Delta = Y^2$ reduces to the generalized Pell-type Diophantine equation $Y^2 - d_1 Z^2 = d_2^2 - 4d_1 d_3$ with $Z = 2d_1^{E/2}$, subject to $Y \equiv d_2 \pmod{2d_1}$ and $Y > 2d_1 \max(d_1, d_2, d_3) + d_2$ so that $B = (Y - d_2)/(2d_1)$ is a valid integer base.
+    \item \textbf{Second Base-10 Case B Solution:} Does there exist a second base-$10$ Case B solution with $E_2 > 10^{1000}$?
+    \item \textbf{Rigorous Finiteness for Case B:} Prove or disprove Conjecture 4.1 for any fixed base $B \ge 3$.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{friedman}
+E. Friedman, \emph{Problem of the Month: Friedman Numbers}, Stetson University, 2000.
+
+\bibitem{mse2022}
+Mathematics Stack Exchange, \emph{Answer reporting the base-$10$ power-tower solution $5^{2^{4^3}} = 5243909\ldots$}, June 2022.
+
+\bibitem{mse2025}
+Mathematics Stack Exchange, \emph{Comment noting $24_6$ and $33_8$ as fixed points on ``Does iterating digit power towers always reach a single digit?''}, January 8, 2025 (question posted December 2024).
+\end{thebibliography}
+
+\end{document}
