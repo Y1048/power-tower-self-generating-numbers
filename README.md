@@ -1,6 +1,23 @@
 # Power-Tower Self-Generating Numbers in Arbitrary Bases
 
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24805548.svg)](https://doi.org/10.5281/zenodo.24805548)
+
 This repository accompanies Jeongbin Yun's manuscript *Power-Tower Self-Generating Numbers in Arbitrary Bases: Algebraic Classifications, Infinite Families, and Probabilistic Finiteness*. It studies integers equal to the right-associative power towers formed by their own base-$B$ digits, using the convention $0^0=1$.
+
+## Citation
+
+```bibtex
+@misc{yun2026powertower,
+  author = {Yun, Jeongbin},
+  title = {Power-Tower Self-Generating Numbers in Arbitrary Bases:
+           Algebraic Classifications, Infinite Families, and Probabilistic Finiteness},
+  year = {2026},
+  publisher = {Zenodo},
+  note = {Preprint, version v1},
+  doi = {10.5281/zenodo.24805548},
+  url = {https://doi.org/10.5281/zenodo.24805548}
+}
+```
 
 ## Results
 
@@ -32,17 +49,5 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ```
 
 The second pass resolves citations and cross-references. The manuscript uses an inline bibliography and requires only `main.tex` for the arXiv source archive. The PDF is for local review.
-
-## Citation
-
-```bibtex
-@unpublished{yun2026powertower,
-  author = {Yun, Jeongbin},
-  title = {Power-Tower Self-Generating Numbers in Arbitrary Bases:
-           Algebraic Classifications, Infinite Families, and Probabilistic Finiteness},
-  year = {2026},
-  note = {Preprint}
-}
-```
 
 The repository includes the MIT license in `LICENSE`.
